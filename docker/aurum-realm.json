@@ -15,7 +15,7 @@
       "redirectUris": ["http://localhost:5173/*"],
       "webOrigins": ["http://localhost:5173"],
       "attributes": {"pkce.code.challenge.method": "S256"},
-      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email", "basic"]
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email", "basic", "aurum-api-audience"]
     },
     {
       "clientId": "aurum-api",
@@ -43,6 +43,5 @@
         }
       ]
     }
-  ],
-  "defaultDefaultClientScopes": ["aurum-api-audience"]
+  ]
 }

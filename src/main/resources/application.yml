@@ -1,9 +1,9 @@
 server:
-  port: ${PORT:8081}
+  port: ${PORT:18081}
   shutdown: graceful
 spring:
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/aurum_simulation}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:15432/aurum_simulation}
     username: ${DATABASE_USER:aurum}
     password: ${DATABASE_PASSWORD:}
   jpa:
@@ -14,7 +14,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${OIDC_ISSUER:http://localhost:8080/realms/aurum}
+          issuer-uri: ${OIDC_ISSUER:http://localhost:18080/realms/aurum}
           audiences: aurum-api
   flyway:
     enabled: true
@@ -27,6 +27,10 @@ management:
     health:
       probes:
         enabled: true
+logging:
+  structured:
+    format:
+      console: ecs
 aurum:
   mode: ${AURUM_MODE:simulation}
   production-enabled: ${AURUM_PRODUCTION_ENABLED:false}
