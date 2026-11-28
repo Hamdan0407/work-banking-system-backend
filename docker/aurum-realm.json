@@ -2,6 +2,25 @@
   "realm": "aurum",
   "enabled": true,
   "registrationAllowed": true,
+  "verifyEmail": true,
+  "resetPasswordAllowed": true,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "minimumQuickLoginWaitSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "passwordPolicy": "length(12) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1)",
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "no-reply@aurum.local",
+    "fromDisplayName": "AURUM Bank Local",
+    "auth": "false",
+    "ssl": "false",
+    "starttls": "false"
+  },
+  "roles": {"realm": [{"name": "CUSTOMER"}, {"name": "ADMIN"}, {"name": "default-roles-aurum", "composite": true, "composites": {"realm": ["CUSTOMER"]}}]},
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "clients": [
@@ -15,7 +34,7 @@
       "redirectUris": ["http://localhost:5173/*"],
       "webOrigins": ["http://localhost:5173"],
       "attributes": {"pkce.code.challenge.method": "S256"},
-      "defaultClientScopes": ["profile", "email", "aurum-api-audience"]
+      "defaultClientScopes": ["profile", "email", "roles", "aurum-api-audience"]
     },
     {
       "clientId": "aurum-api",
@@ -25,6 +44,19 @@
     }
   ],
   "clientScopes": [
+    {
+      "name": "roles",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "false"},
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {"access.token.claim": "true", "claim.name": "realm_access.roles", "jsonType.label": "String", "multivalued": "true"}
+        }
+      ]
+    },
     {
       "name": "profile",
       "protocol": "openid-connect",

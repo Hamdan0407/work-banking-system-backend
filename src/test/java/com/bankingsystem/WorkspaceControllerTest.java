@@ -11,12 +11,13 @@ class WorkspaceControllerTest {
     @Test void readsOnlyAuthenticatedSubjectsWorkspace() {
         WorkspaceRepository repository = mock(WorkspaceRepository.class);
         WorkspaceController controller = new WorkspaceController(repository, ModeConfig.OperatingMode.SIMULATION);
-        Jwt jwt = Jwt.withTokenValue("test").header("alg", "none").subject("customer-1").build();
-        Workspace owned = new Workspace("customer-1", "SIMULATION", "Customer One");
-        when(repository.findBySubjectAndMode("customer-1", "SIMULATION")).thenReturn(Optional.of(owned));
+        Jwt jwt = Jwt.withTokenValue("test").header("alg", "none").issuer("https://issuer.example/aurum").subject("customer-1").build();
+        Workspace owned = new Workspace("https://issuer.example/aurum", "customer-1", "SIMULATION", "Customer One");
+        when(repository.findByIssuerAndSubjectAndMode("https://issuer.example/aurum", "customer-1", "SIMULATION")).thenReturn(Optional.of(owned));
         assertEquals(owned.id, controller.me(jwt).get("workspaceId"));
-        verify(repository).findBySubjectAndMode("customer-1", "SIMULATION");
-        Jwt other = Jwt.withTokenValue("test").header("alg", "none").subject("customer-2").build();
-        assertThrows(ResponseStatusException.class, () -> controller.me(other));
+        verify(repository).findByIssuerAndSubjectAndMode("https://issuer.example/aurum", "customer-1", "SIMULATION");
+        Jwt other = Jwt.withTokenValue("test").header("alg", "none").issuer("https://issuer.example/aurum").subject("customer-2").build();
+        when(repository.saveAndFlush(any(Workspace.class))).thenAnswer(call -> call.getArgument(0));
+        assertNotEquals(owned.id, controller.me(other).get("workspaceId"));
     }
 }
