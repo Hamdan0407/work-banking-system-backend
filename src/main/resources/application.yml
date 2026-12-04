@@ -1,11 +1,24 @@
 server:
   port: ${PORT:18081}
   shutdown: graceful
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-http-form-post-size: 16KB
+    max-swallow-size: 16KB
 spring:
+  servlet:
+    multipart:
+      enabled: false
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:15432/aurum_simulation}
     username: ${DATABASE_USER:aurum}
     password: ${DATABASE_PASSWORD:}
+    hikari:
+      connection-timeout: 5000
+      validation-timeout: 2000
+      data-source-properties:
+        connectTimeout: 5
+        socketTimeout: 5
   jpa:
     hibernate:
       ddl-auto: validate
@@ -14,10 +27,11 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${OIDC_ISSUER:http://localhost:18080/realms/aurum}
-          audiences: aurum-api
+          jwk-set-uri: https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com
   flyway:
     enabled: true
+    user: ${FLYWAY_USER:${DATABASE_USER:aurum}}
+    password: ${FLYWAY_PASSWORD:${DATABASE_PASSWORD:}}
 management:
   endpoints:
     web:
@@ -27,6 +41,9 @@ management:
     health:
       probes:
         enabled: true
+      group:
+        readiness:
+          include: readinessState,db
 logging:
   structured:
     format:
@@ -35,3 +52,4 @@ aurum:
   mode: ${AURUM_MODE:simulation}
   production-enabled: ${AURUM_PRODUCTION_ENABLED:false}
   allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  firebase-project-id: ${FIREBASE_PROJECT_ID:aurum-banking-project}

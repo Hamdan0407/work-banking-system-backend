@@ -1,0 +1,9 @@
+body { background: #f5f4f1; color: #17201e; font-family: Arial, sans-serif; }
+.login-pf-page { background: #f5f4f1; }
+.login-pf-page .card-pf { border: 1px solid #dfe4df; border-radius: 10px; box-shadow: 0 14px 40px #17201e12; }
+.login-pf-page .login-pf-header h1 { color: #17201e; font-size: 1.65rem; font-weight: 700; }
+.login-pf-page .login-pf-header h1::before { content: 'AURUM Bank'; display: block; color: #967540; font-size: .8rem; font-weight: 700; letter-spacing: .12em; margin-bottom: 1.25rem; }
+.pf-c-button.pf-m-primary, .btn-primary { background: #101c1a; border-color: #101c1a; color: white; border-radius: 6px; }
+.pf-c-button.pf-m-primary:hover, .btn-primary:hover { background: #24403a; }
+input, .pf-c-form-control { border-radius: 6px; }
+a { color: #70572e; }

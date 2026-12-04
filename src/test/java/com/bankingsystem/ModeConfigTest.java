@@ -16,5 +16,7 @@ class ModeConfigTest {
     @Test void productionFailsClosed() {
         assertThrows(IllegalStateException.class, () ->
                 config.operatingMode("production", false, "jdbc:postgresql://localhost:5432/aurum_production"));
+        assertThrows(IllegalStateException.class, () ->
+                config.operatingMode("production", true, "jdbc:postgresql://localhost:5432/aurum_production"));
     }
 }

@@ -1,6 +1,7 @@
 {
   "realm": "aurum",
   "enabled": true,
+  "loginTheme": "aurum",
   "registrationAllowed": true,
   "verifyEmail": true,
   "resetPasswordAllowed": true,

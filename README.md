@@ -1,23 +1,27 @@
-# AURUM API — Phase 1
+# AURUM API
 
-Phase 2 identity work is in progress. Local mail testing and personal workspace APIs are available; full registration, MFA, cross-user and browser journey acceptance tests are still required before production use.
+## Phase 3 local mock connections
 
-Java 21, Spring Boot, PostgreSQL, Flyway and Keycloak. This foundation has no real banking integrations or payments.
+The `/api/v1/bank` API uses a replaceable `BankDataProvider` interface. The active `MockBankDataProvider` serves fictional Indian INR accounts and never contacts a financial institution. Setu is a provisional reference for a future Indian Account Aggregator consent flow; Finvu or another approved provider can replace the adapter. There is no live provider integration or claim of FIU eligibility.
+
+Flyway V4 adds workspace-owned connection sessions, connections, accounts, balances, categories, and transactions. All routes require the existing Firebase bearer token, and ownership comes only from the verified token's workspace. `GET /institutions` lists sample institutions; `POST /sessions` with an `institutionId` begins simulated consent; `POST /sessions/{id}/complete` connects. `GET /connections`, `/accounts`, and `/transactions` read data. Transactions accept optional `accountId`, `from`, `to`, `limit` (1–100), and `offset`. `POST /connections/{id}/sync` refreshes, `GET /connections/{id}/sync` shows status, and `DELETE /connections/{id}` disconnects. Sessions expire in ten minutes; sample consent expires in 30 days.
+
+Unique database keys scoped by workspace, provider, account and external ID make repeated syncs idempotent. Expired, revoked and failure sample institutions exercise error states. No bank password, access token, or provider secret is used or stored. A future real adapter must use an encrypted server-side token vault with key rotation and revocation; this mock has no token to store. Real callbacks, consent artifacts, provider webhooks, retention policy, pricing, legal entity, FIU eligibility or regulated partner, onboarding and certification require separate review and explicit approval. Production deployment remains separate.
+
+Java 21, Spring Boot, PostgreSQL and Flyway API for a simulated banking workspace. No real bank connections, cards or payments exist.
 
 ## Local setup
 
-1. Copy `.env.example` to `.env` and choose unique local passwords. Never commit `.env`.
-2. Run `docker compose up -d` from this repository.
-3. Set `DATABASE_PASSWORD` to the same Postgres password and run `mvn spring-boot:run`. If your JVM reports `Asia/Calcutta` and PostgreSQL rejects that alias, set `JAVA_TOOL_OPTIONS=-Duser.timezone=Asia/Kolkata`.
-4. Start the frontend at `http://localhost:5173` (use localhost, not 127.0.0.1, for the Keycloak redirect).
-5. Register a local account through Keycloak. Open Mailpit at `http://localhost:18025` to complete email verification. After sign-in, the API creates an empty workspace automatically.
+Copy `.env.example` to `.env` and choose local PostgreSQL credentials, then run `docker compose up -d`. Start with `DATABASE_PASSWORD=<your local password> mvn spring-boot:run` or the PowerShell equivalent. The default database is `jdbc:postgresql://localhost:15432/aurum_simulation`; the API listens on port 18081. The frontend should use `http://localhost:5173`.
 
-Existing Keycloak realms are not updated by `--import-realm` on restart. Apply changed realm settings through the Keycloak Admin API or recreate only a disposable local realm. Production requires an authenticated SMTP provider; Mailpit captures local development email only.
+The backend verifies Firebase ID tokens using Google's public keys. Set `FIREBASE_PROJECT_ID` to the same Firebase project used by the frontend. No Firebase service account key is required for this token verification. Firebase Authentication must have Email/Password and Google enabled. Unverified email identities are not accepted by the API.
 
-The API listens on port 18081 and Keycloak on 18080. The public `GET /api/v1/system` reports the operating mode. `GET /actuator/health/readiness` is the readiness probe. Authenticated `GET /api/v1/me` and `GET /api/v1/workspace` provision or retrieve only the caller's empty workspace. `GET /api/v1/profile` returns its profile; `PATCH /api/v1/profile` accepts a display name of 1–100 characters. `GET` and `PATCH /api/v1/preferences` manage the `emailNotifications` Boolean. `GET /api/v1/onboarding` returns the status. Every endpoint resolves ownership from the signed JWT issuer and subject. API responses include an `X-Request-ID`; logs use structured JSON.
+The Keycloak container and realm files remain only for historical local development; they are not part of the active authentication path. Do not use Keycloak credentials for Firebase testing.
 
-Use `AURUM_MODE=sandbox` with `DATABASE_URL=jdbc:postgresql://localhost:15432/aurum_sandbox` for sandbox mode. Production requires a separate deployment and `AURUM_PRODUCTION_ENABLED=true`; do not enable it for local testing. The database name must match the mode.
+## API
 
-## Decision record ADR-001
+`GET /api/v1/system` and `/actuator/health/readiness` are public. All other `/api/v1` endpoints require a valid Firebase Bearer token. `GET /api/v1/me` and `/api/v1/workspace` provision or fetch the caller's workspace using the verified token issuer and UID. `GET/PATCH /api/v1/profile` manage a display name of 1–100 characters. `GET/PATCH /api/v1/preferences` manage `emailNotifications`. `GET /api/v1/onboarding` returns status. `GET /api/v1/security/activity` returns the caller's workspace activity. No caller-supplied UID is accepted.
 
-Start with a modular API, separate databases by mode, Keycloak OIDC and JWT audience validation. This prevents a demo session from being accepted as an API identity and avoids service fragmentation before there are integrations to deploy. The simulated account data in the frontend remains visibly separate and cannot be read through the authenticated API.
+## Tests
+
+Run `mvn --batch-mode test` for unit tests. Set `DATABASE_PASSWORD` and `AURUM_INTEGRATION_DB=true` to run the PostgreSQL integration test, which checks repeat provisioning, user isolation and protected API access. CI provides a disposable PostgreSQL service and runs the integration test. Production deployment and real bank integrations are future work.

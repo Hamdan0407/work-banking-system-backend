@@ -1,6 +1,5 @@
 package com.bankingsystem;
 
-import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,8 +11,8 @@ public class ModeConfig {
                                 @Value("${aurum.production-enabled}") boolean productionEnabled,
                                 @Value("${spring.datasource.url}") String databaseUrl) {
         OperatingMode mode = OperatingMode.valueOf(raw.toUpperCase());
-        if (mode == OperatingMode.PRODUCTION && !productionEnabled) {
-            throw new IllegalStateException("Production mode is disabled");
+        if (mode == OperatingMode.PRODUCTION) {
+            throw new IllegalStateException("Production mode requires real bank, payment, card, and assistant providers");
         }
         if (!databaseUrl.endsWith("aurum_" + raw.toLowerCase())) {
             throw new IllegalStateException("Database name must match the AURUM operating mode");
